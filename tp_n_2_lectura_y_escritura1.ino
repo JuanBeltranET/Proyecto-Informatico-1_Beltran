@@ -27,18 +27,26 @@ void setup()
 
 void loop()
 {
-    controlarBoton();
+    bool estadoActual = digitalRead(boton);
+
+    if (estadoActual == LOW && estadoAnteriorBoton == HIGH)
+    {
+        secuenciaActiva = !secuenciaActiva;
+        delay(50);
+    }
+
+    estadoAnteriorBoton = estadoActual;
 
     int lecturaTiempo = analogRead(potTiempo);
     int lecturaR = analogRead(potR);
     int lecturaG = analogRead(potG);
     int lecturaB = analogRead(potB);
 
-    int tiempo = (lecturaTiempo * 3000L) / 1023;
+    int tiempo = (lecturaTiempo * 3000) / 1023;
 
-    int valorR = (lecturaR * 255L) / 1023;
-    int valorG = (lecturaG * 255L) / 1023;
-    int valorB = (lecturaB * 255L) / 1023;
+    int valorR = (lecturaR * 255) / 1023;
+    int valorG = (lecturaG * 255) / 1023;
+    int valorB = (lecturaB * 255) / 1023;
 
     Serial.print("Tiempo: ");
     Serial.println(tiempo / 1000.0);
@@ -56,61 +64,40 @@ void loop()
 
     if (secuenciaActiva)
     {
+        // encender el led RGB
         analogWrite(ledR, valorR);
         analogWrite(ledG, valorG);
         analogWrite(ledB, valorB);
 
         delay(tiempo);
 
-        zumbido();
+        // emitir sonido
+        digitalWrite(buzzer, HIGH);
+        delay(100);
+        digitalWrite(buzzer, LOW);
 
-        parpadeo(valorR, valorG, valorB);
+        // para parpadear 4 veces
+        for (int i = 0; i < 4; i++)
+        {
+            analogWrite(ledR, valorR);
+            analogWrite(ledG, valorG);
+            analogWrite(ledB, valorB);
+
+            delay(100);
+
+            // Apagar el led
+            analogWrite(ledR, 0);
+            analogWrite(ledG, 0);
+            analogWrite(ledB, 0);
+
+            delay(100);
+        }
     }
     else
     {
-        apagarLed();
-    }
-}
-
-void controlarBoton()
-{
-    bool estadoActual = digitalRead(boton);
-
-    if (estadoActual == LOW && estadoAnteriorBoton == HIGH)
-    {
-        secuenciaActiva = !secuenciaActiva;
-        delay(50);
-    }
-
-    estadoAnteriorBoton = estadoActual;
-}
-
-void zumbido()
-{
-    digitalWrite(buzzer, HIGH);
-    delay(100);
-    digitalWrite(buzzer, LOW);
-}
-
-void apagarLed()
-{
-    analogWrite(ledR, 0);
-    analogWrite(ledG, 0);
-    analogWrite(ledB, 0);
-}
-
-void parpadeo(int r, int g, int b)
-{
-    for (int i = 0; i < 4; i++)
-    {
-        analogWrite(ledR, r);
-        analogWrite(ledG, g);
-        analogWrite(ledB, b);
-
-        delay(100);
-
-        apagarLed();
-
-        delay(100);
+        // Apagar el led RGB
+        analogWrite(ledR, 0);
+        analogWrite(ledG, 0);
+        analogWrite(ledB, 0);
     }
 }
