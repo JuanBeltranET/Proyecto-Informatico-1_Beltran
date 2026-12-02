@@ -1,3 +1,4 @@
+
 #include <LiquidCrystal.h>
 
 // LiquidCrystal (rs, e, d4, d5, d6, d7)
@@ -67,7 +68,7 @@ void loop()
   duracion = pulseIn(echo, HIGH);
   distancia = duracion * 0.034 / 2;
 
-  // menos del 20% de luz = noche
+  // Menos del 20% de luz = noche
   noche = (luz < 205);
 
   Serial.print("Temperatura: ");
@@ -84,8 +85,7 @@ void loop()
   Serial.print(distancia);
   Serial.println(" cm");
 
-  // para que no se mezclen la informacion en el Serial Monitor
-  Serial.println("----------------"); 
+  Serial.println("----------------");
 
   // LCD
   lcd.clear();
@@ -106,31 +106,28 @@ void loop()
   digitalWrite(rojo, LOW);
   digitalWrite(verde, LOW);
   digitalWrite(azul, LOW);
+  digitalWrite(buzzer, LOW);
 
-  noTone(buzzer);
-
-  // Temperatura > 39°C para encender el buzzer
+  // Temperatura > 39°C
   if (temperatura > 39)
   {
     digitalWrite(rojo, HIGH);
 
-    tone(buzzer, 1000);
+    digitalWrite(buzzer, HIGH);
     delay(500);
-
-    noTone(buzzer);
+    digitalWrite(buzzer, LOW);
   }
 
-  // Para detectar el movimiento
+  // Detectar movimiento
   if (movimiento == HIGH)
   {
     // Amarillo
     digitalWrite(rojo, HIGH);
     digitalWrite(verde, HIGH);
 
-    tone(buzzer, 700);
+    digitalWrite(buzzer, HIGH);
     delay(300);
-
-    noTone(buzzer);
+    digitalWrite(buzzer, LOW);
   }
 
   // Encender el buzzer cuando se acerca
@@ -138,27 +135,26 @@ void loop()
   {
     digitalWrite(rojo, HIGH);
 
-    tone(buzzer, 1200);
+    digitalWrite(buzzer, HIGH);
     delay(200);
 
-    noTone(buzzer);
+    digitalWrite(buzzer, LOW);
     delay(200);
 
-    tone(buzzer, 1200);
+    digitalWrite(buzzer, HIGH);
     delay(200);
 
-    noTone(buzzer);
+    digitalWrite(buzzer, LOW);
   }
 
-  // Noche mas con la alarma
+  // Noche más alarma
   if (noche && (movimiento == HIGH || temperatura > 39))
   {
     digitalWrite(rojo, HIGH);
 
-    tone(buzzer, 1500);
+    digitalWrite(buzzer, HIGH);
     delay(500);
-
-    noTone(buzzer);
+    digitalWrite(buzzer, LOW);
   }
 
   delay(200);
